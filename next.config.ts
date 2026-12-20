@@ -1,4 +1,9 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
+
+/** Folder with the installed packages: the site itself, or the toolkit, where several sites share them. */
+const packages = [".", "../.."].map((folder) => path.resolve(folder)).find((folder) => existsSync(path.join(folder, "node_modules/next")));
 
 const development = process.env.NODE_ENV === "development";
 
@@ -31,8 +36,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   agentRules: false,
-  // Only for work inside the toolkit, where several sites share one node_modules. Empty everywhere else.
-  turbopack: { root: process.env.WEB_ROOT },
+  turbopack: { root: packages },
   images: { formats: ["image/avif", "image/webp"] },
   // Versions are kept up to date in the toolkit, `check` looks for known vulnerabilities.
   experimental: { inlineCss: true, agentUpgrade: false },
