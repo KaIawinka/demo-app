@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+/* dark: follows the system setting until the visitor picks a theme. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:where([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
+/* Only the theme's own colours exist: bg-red-500 and friends are removed on purpose. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--face-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--face-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--face-mono), ui-monospace, monospace;
+
+  --radius-control: var(--r-control);
+  --radius-panel: var(--r-panel);
+}
+
+@theme {
+  --text-title: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --text-hero: clamp(2.5rem, 1.5rem + 4.4vw, 5rem);
+  --text-statement: clamp(2.75rem, 0.9rem + 8vw, 8rem);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Headings: size comes from text-title, text-hero or text-statement. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: var(--display-leading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+    interpolate-size: allow-keywords;
+  }
+  /* A section with .invert-palette takes the opposite palette (see theme.css). */
+  .invert-palette {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+  button,
+  summary,
+  label,
+  select {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.25s var(--ease-out),
+      content-visibility 0.25s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::details-content {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
